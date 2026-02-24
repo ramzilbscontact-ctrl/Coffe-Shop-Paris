@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Intelligence — Coffee-Shop Paris</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #f5f0e8;
+    --ink: #1a1208;
+    --espresso: #2c1a0e;
+    --gold: #b8860b;
+    --gold-light: #d4a017;
+    --rust: #8b3a0f;
+    --warm-gray: #8a7f72;
+    --rule: #c9b99a;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background-color: var(--cream);
+    color: var(--ink);
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-size: 16px;
+    line-height: 1.8;
+    min-height: 100vh;
+  }
+
+  /* ---- NOISE TEXTURE OVERLAY ---- */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0.6;
+  }
+
+  /* ---- HEADER ---- */
+  header {
+    border-bottom: 3px double var(--rule);
+    padding: 3rem 0 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--espresso), var(--gold), var(--rust), var(--gold), var(--espresso));
+  }
+
+  .label-top {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--warm-gray);
+    margin-bottom: 1.5rem;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: clamp(1.8rem, 5vw, 3.6rem);
+    line-height: 1.1;
+    color: var(--espresso);
+    max-width: 780px;
+    margin: 0 auto 1.2rem;
+    padding: 0 2rem;
+  }
+
+  h1 span {
+    display: block;
+    font-weight: 400;
+    font-style: italic;
+    font-size: 0.52em;
+    color: var(--gold);
+    letter-spacing: 0.02em;
+    margin-top: 0.4em;
+  }
+
+  .byline {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--warm-gray);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-top: 1.5rem;
+  }
+
+  /* ---- LAYOUT ---- */
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  /* ---- SECTIONS ---- */
+  section {
+    padding: 3.5rem 0;
+    border-bottom: 1px solid var(--rule);
+    animation: fadeUp 0.6s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  section:nth-child(1) { animation-delay: 0.1s; }
+  section:nth-child(2) { animation-delay: 0.2s; }
+  section:nth-child(3) { animation-delay: 0.3s; }
+  section:nth-child(4) { animation-delay: 0.4s; }
+  section:nth-child(5) { animation-delay: 0.5s; }
+  section:nth-child(6) { animation-delay: 0.6s; }
+  section:nth-child(7) { animation-delay: 0.7s; }
+
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 1.75rem;
+    color: var(--espresso);
+    margin-bottom: 1.6rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  h2::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  h3 {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.15rem;
+    color: var(--rust);
+    margin: 2rem 0 0.6rem;
+  }
+
+  p { margin-bottom: 1.2rem; color: #2e2416; }
+
+  /* ---- PULL QUOTE ---- */
+  .pull-quote {
+    border-left: 4px solid var(--gold);
+    margin: 2.5rem 0;
+    padding: 1.2rem 2rem;
+    background: rgba(184,134,11,0.06);
+    border-radius: 0 4px 4px 0;
+  }
+
+  .pull-quote p {
+    font-size: 1.15rem;
+    font-style: italic;
+    color: var(--espresso);
+    margin: 0;
+    line-height: 1.7;
+  }
+
+  /* ---- STEPS ---- */
+  ol.steps {
+    list-style: none;
+    counter-reset: steps;
+    margin: 1.5rem 0;
+  }
+
+  ol.steps li {
+    counter-increment: steps;
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: 0.8rem;
+    margin-bottom: 1rem;
+    align-items: start;
+  }
+
+  ol.steps li::before {
+    content: counter(steps);
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--gold);
+    background: var(--espresso);
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  /* ---- STACK GRID ---- */
+  .stack-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+
+  .stack-card {
+    background: var(--espresso);
+    color: var(--cream);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .stack-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(44,26,14,0.18);
+  }
+
+  .stack-card .tech-name {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--gold-light);
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+
+  .stack-card p {
+    font-size: 0.8rem;
+    color: #c9b99a;
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  /* ---- FUNCTION BLOCKS ---- */
+  .fn-block {
+    background: #1a1208;
+    border-radius: 6px;
+    margin: 1.2rem 0;
+    overflow: hidden;
+  }
+
+  .fn-header {
+    background: #2c1a0e;
+    padding: 0.6rem 1.2rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.82rem;
+    color: var(--gold-light);
+    border-bottom: 1px solid #3d2510;
+  }
+
+  .fn-body {
+    padding: 0.9rem 1.2rem;
+    font-size: 0.85rem;
+    color: #c9b99a;
+    line-height: 1.6;
+  }
+
+  /* ---- RESULTS ---- */
+  .podium {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin: 2rem 0;
+  }
+
+  .podium-card {
+    text-align: center;
+    padding: 1.4rem 1rem;
+    border-radius: 6px;
+    border: 1px solid var(--rule);
+    background: white;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s;
+  }
+
+  .podium-card:hover { transform: translateY(-4px); }
+
+  .podium-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+  }
+
+  .podium-card:nth-child(1)::before { background: var(--gold); }
+  .podium-card:nth-child(2)::before { background: var(--warm-gray); }
+  .podium-card:nth-child(3)::before { background: var(--rust); }
+
+  .rank {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--rule);
+    line-height: 1;
+  }
+
+  .arr-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--espresso);
+    margin: 0.3rem 0 0.2rem;
+  }
+
+  .arr-desc {
+    font-size: 0.78rem;
+    color: var(--warm-gray);
+    font-style: italic;
+  }
+
+  /* ---- CODE BLOCK ---- */
+  .code-block {
+    background: var(--espresso);
+    border-radius: 6px;
+    padding: 1.2rem 1.5rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.82rem;
+    color: #d4c5a9;
+    margin: 1rem 0;
+    overflow-x: auto;
+    line-height: 1.7;
+  }
+
+  .code-block .prompt { color: var(--gold-light); user-select: none; }
+
+  /* ---- FILE TREE ---- */
+  .file-tree {
+    background: var(--espresso);
+    border-radius: 6px;
+    padding: 1.2rem 1.5rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.82rem;
+    color: #c9b99a;
+    line-height: 2;
+  }
+
+  .file-tree .file { color: var(--gold-light); }
+  .file-tree .comment { color: #6b5a47; font-style: italic; }
+
+  /* ---- SOURCES ---- */
+  .sources-list {
+    list-style: none;
+    margin: 1rem 0;
+  }
+
+  .sources-list li {
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.9rem;
+  }
+
+  .sources-list li:last-child { border-bottom: none; }
+
+  .sources-list a {
+    color: var(--gold);
+    text-decoration: none;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+  }
+
+  .sources-list a:hover { text-decoration: underline; }
+
+  /* ---- FOOTER ---- */
+  footer {
+    text-align: center;
+    padding: 2.5rem 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--warm-gray);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-top: 3px double var(--rule);
+    margin-top: 1rem;
+  }
+
+  /* ---- RESPONSIVE ---- */
+  @media (max-width: 600px) {
+    .podium { grid-template-columns: 1fr; }
+    .stack-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="label-top">Projet Data — Retail Intelligence &nbsp;/&nbsp; Paris</div>
+  <h1>
+    Data Intelligence
+    <span>Optimisation de l'implantation d'un Coffee-Shop a Paris</span>
+  </h1>
+  <div class="byline">Analyse &nbsp;|&nbsp; GeoPandas &nbsp;|&nbsp; Folium &nbsp;|&nbsp; Open Data Paris</div>
+</header>
+
+<main class="container">
+
+  <!-- LE PROBLEME -->
+  <section>
+    <h2>Le Probleme</h2>
+
+    <div class="pull-quote">
+      <p>Le prix du metre carre a Paris est trop eleve pour se tromper d'emplacement. Comment la data securise-t-elle l'investissement ?</p>
+    </div>
+
+    <p>Le prix du metre carre a Paris est l'un des plus eleves d'Europe. Se tromper d'emplacement pour un commerce de bouche, c'est risquer plusieurs annees d'exploitation deficitaire avant meme d'avoir servi le premier cafe. Dans ce contexte, l'intuition seule ne suffit pas.</p>
+
+    <p>Ce projet repond a cette question en appliquant une logique d'analyse de flux a la recherche d'un emplacement optimal pour un coffee-shop oriente etudiants et travailleurs nomades.</p>
+  </section>
+
+  <!-- APPROCHE -->
+  <section>
+    <h2>Approche Methodologique</h2>
+
+    <p>L'hypothese centrale est que la clientele cible — etudiants, doctorants, freelances — gravite autour de deux types d'equipements publics : les bibliotheques municipales (qui generent un besoin de lieux de travail alternatifs) et les campus universitaires (qui concentrent le flux). Un arrondissement presentant une forte densite de ces deux types de points, sans offre de qualite existante, constitue une <strong>zone blanche</strong> a fort potentiel commercial.</p>
+
+    <h3>Etapes de l'analyse</h3>
+    <ol class="steps">
+      <li>Constitution d'un jeu de donnees georeferencees des 68 bibliotheques municipales parisiennes et des principaux campus d'Ile-de-France.</li>
+      <li>Calcul de la distance entre chaque arrondissement et les points de flux, via la formule de Haversine.</li>
+      <li>Calcul d'un score composite par arrondissement (flux etudiant pondere par la distance + densite de bibliotheques dans un rayon de 1 km).</li>
+      <li>Identification des zones blanches : arrondissements a score eleve mais faible concurrence identifiee.</li>
+      <li>Restitution visuelle via une carte interactive Folium.</li>
+    </ol>
+  </section>
+
+  <!-- TECHNIQUE -->
+  <section>
+    <h2>Technique</h2>
+
+    <h3>Stack utilisee</h3>
+    <div class="stack-grid">
+      <div class="stack-card">
+        <span class="tech-name">Python 3.10+</span>
+        <p>Langage principal de l'analyse et de l'orchestration.</p>
+      </div>
+      <div class="stack-card">
+        <span class="tech-name">Folium</span>
+        <p>Carte interactive — heatmap, cercles, marqueurs, couches.</p>
+      </div>
+      <div class="stack-card">
+        <span class="tech-name">GeoPandas</span>
+        <p>Manipulation des donnees geographiques et decoupage arrondissement.</p>
+      </div>
+      <div class="stack-card">
+        <span class="tech-name">Haversine</span>
+        <p>Calcul de distances GPS sans dependance externe.</p>
+      </div>
+      <div class="stack-card">
+        <span class="tech-name">Open Data Paris</span>
+        <p>Source officielle pour les bibliotheques municipales.</p>
+      </div>
+    </div>
+
+    <h3>Fonctions cles</h3>
+
+    <div class="fn-block">
+      <div class="fn-header">haversine(lat1, lon1, lat2, lon2)</div>
+      <div class="fn-body">Calcule la distance reelle en kilometres entre deux coordonnees GPS en tenant compte de la courbure terrestre. Formule standard utilisee en geolocalisation.</div>
+    </div>
+
+    <div class="fn-block">
+      <div class="fn-header">compter_points_dans_rayon(lat, lon, points, rayon_km)</div>
+      <div class="fn-body">Retourne le nombre d'equipements situes dans un rayon donne autour d'un centre. Utilise pour quantifier la densite locale de bibliotheques ou de campus.</div>
+    </div>
+
+    <div class="fn-block">
+      <div class="fn-header">calculer_flux_etudiant_pondere(lat, lon, rayon_km)</div>
+      <div class="fn-body">Agrege le nombre d'etudiants des campus situes dans le rayon avec un coefficient d'attenuation inverse a la distance. Un campus a 200 m pese davantage qu'un campus a 1,2 km.</div>
+    </div>
+
+    <div class="fn-block">
+      <div class="fn-header">score_zone(arrondissement_id)</div>
+      <div class="fn-body">Scoring composite : 40 % densite de bibliotheques, 60 % flux etudiant pondere. Retourne un score sur 100 par arrondissement.</div>
+    </div>
+
+    <div class="fn-block">
+      <div class="fn-header">generer_carte(resultats, fichier_sortie)</div>
+      <div class="fn-body">Produit la carte interactive HTML. Superpose heatmap, marqueurs bibliotheques (bleu), marqueurs campus (rouge) et cercles colores par score. Inclut controle des couches et legende.</div>
+    </div>
+  </section>
+
+  <!-- RESULTATS -->
+  <section>
+    <h2>Resultats</h2>
+
+    <p>La carte generee permet de visualiser en un coup d'oeil les zones les plus pertinentes. Trois arrondissements ressortent systematiquement en tete du classement.</p>
+
+    <div class="podium">
+      <div class="podium-card">
+        <div class="rank">5e</div>
+        <div class="arr-name">Latin / Sorbonne</div>
+        <div class="arr-desc">Sorbonne, Paris 6, ENS, Bibliotheque Sainte-Genevieve</div>
+      </div>
+      <div class="podium-card">
+        <div class="rank">6e</div>
+        <div class="arr-name">Saint-Germain</div>
+        <div class="arr-desc">Sciences Po, Mines Paris, EHESS, Institut Catholique</div>
+      </div>
+      <div class="podium-card">
+        <div class="rank">13e</div>
+        <div class="arr-name">Tolbiac / Grands Moulins</div>
+        <div class="arr-desc">Paris 7 Diderot, INALCO, flux en hausse, loyers inferieurs</div>
+      </div>
+    </div>
+
+    <p>Les arrondissements peripheriques (15e, 19e, 20e) presentent des profils interessants pour une strategie de deuxieme emplacement : flux etudiant en croissance, concurrence moindre, loyers inferieurs.</p>
+  </section>
+
+  <!-- UTILISATION -->
+  <section>
+    <h2>Utilisation</h2>
+
+    <h3>Prerequis</h3>
+    <div class="code-block">
+      <span class="prompt">$ </span>pip install folium geopandas
+    </div>
+
+    <h3>Execution</h3>
+    <div class="code-block">
+      <span class="prompt">$ </span>python Paris_Retail_Opti.py
+    </div>
+
+    <p>Le script affiche dans le terminal le classement des 20 arrondissements et genere le fichier <code>index.html</code> dans le repertoire courant. Ouvrir ce fichier dans un navigateur — aucun serveur web n'est necessaire.</p>
+
+    <h3>Structure du projet</h3>
+    <div class="file-tree">
+      .<br>
+      ├── <span class="file">Paris_Retail_Opti.py</span> &nbsp;<span class="comment"># Script principal</span><br>
+      ├── <span class="file">index.html</span> &nbsp;<span class="comment"># Carte interactive generee</span><br>
+      └── <span class="file">README.md</span> &nbsp;<span class="comment"># Documentation</span>
+    </div>
+  </section>
+
+  <!-- SOURCES -->
+  <section>
+    <h2>Sources de donnees</h2>
+    <ul class="sources-list">
+      <li>
+        Bibliotheques municipales de Paris
+        &nbsp;&mdash;&nbsp;
+        <a href="https://opendata.paris.fr" target="_blank">opendata.paris.fr</a>
+      </li>
+      <li>
+        Effectifs etudiants &nbsp;&mdash;&nbsp; Ministere de l'Enseignement Superieur, enquete SISE
+      </li>
+      <li>
+        Decoupage administratif des arrondissements &nbsp;&mdash;&nbsp;
+        <a href="https://www.data.gouv.fr" target="_blank">data.gouv.fr</a>
+      </li>
+    </ul>
+  </section>
+
+  <!-- CONTEXTE -->
+  <section>
+    <h2>Contexte</h2>
+    <p>Ce projet est une adaptation du module <em>Chicago Retail Location Optimization</em> de la formation Microsoft Data Science. Il transpose la methodologie d'analyse de flux commerciaux au marche parisien, en substituant les criteres de scoring au contexte local : prix du foncier, densite etudiante, equipements publics.</p>
+  </section>
+
+</main>
+
+<footer>
+  Data Intelligence &nbsp;&mdash;&nbsp; Paris Retail Optimisation &nbsp;&mdash;&nbsp; Python / Folium / GeoPandas
+</footer>
+
+</body>
+</html>
